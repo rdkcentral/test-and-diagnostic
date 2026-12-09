@@ -1545,7 +1545,6 @@ else
                                         advsec_wait_for_agent 0
                                         if [ $EXIT_STATUS -ne 0 ]; then
                                             echo_t "RDKB_PROCESS_CRASHED : AdvSecurity ${CUJO_AGENT_LOG} process is not responding, need restart"
-                                            killall -9 ${CUJO_AGENT}
                                             resetNeeded advsec_bin AdvSecurityAgent
                                         fi
                                     fi
