@@ -2382,6 +2382,12 @@ TEST_F(CcspTandD_IP_DmlTest, DownloadDiagnostics_Commit_return0)
 
     g_pCosaDiagPluginInfo = (PCOSA_DIAG_PLUGIN_INFO)malloc(sizeof(COSA_DIAG_PLUGIN_INFO));
     ASSERT_NE(g_pCosaDiagPluginInfo, nullptr);
+    memset(g_pCosaDiagPluginInfo, 0, sizeof(COSA_DIAG_PLUGIN_INFO));
+    g_pCosaDiagPluginInfo->uLoadStatus = COSA_STATUS_SUCCESS;
+    g_pCosaDiagPluginInfo->GetResultsProc = [](ULONG, ANSC_HANDLE) -> ANSC_HANDLE { return NULL; };
+
+    EXPECT_CALL(*g_anscTaskMock, AnscSpawnTask(_, _, _))
+        .WillRepeatedly(Return(ANSC_STATUS_SUCCESS));
 
     EXPECT_CALL(*g_baseapiMock, CcspBaseIf_getParameterValues(_, _, _, _, _, _, _)).Times(1)
         .WillOnce(testing::DoAll(
