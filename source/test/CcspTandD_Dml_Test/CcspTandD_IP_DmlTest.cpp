@@ -6218,6 +6218,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
 {
     g_pCosaBEManager = (PCOSA_BACKEND_MANAGER_OBJECT)malloc(sizeof(COSA_BACKEND_MANAGER_OBJECT));
     ASSERT_NE(g_pCosaBEManager, nullptr);
+    g_pCosaBEManager->hDiag = (PCOSA_DATAMODEL_DIAG)calloc(1, sizeof(COSA_DATAMODEL_DIAG));
+    ASSERT_NE(g_pCosaBEManager->hDiag, nullptr);
 
     PCOSA_DATAMODEL_DIAG        pMyObject   = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
     pMyObject->pRxTxStats = (PCOSA_DML_DIAG_RXTX_STATS)malloc(sizeof(COSA_DML_DIAG_RXTX_STATS));
@@ -6246,6 +6248,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
     free(pMyObject->pRxTxStats);
     pMyObject->pRxTxStats = NULL;
 
+    free(g_pCosaBEManager->hDiag);
+    g_pCosaBEManager->hDiag = NULL;
     free(g_pCosaBEManager);
     g_pCosaBEManager = NULL;
 
@@ -6255,6 +6259,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
 {
     g_pCosaBEManager = (PCOSA_BACKEND_MANAGER_OBJECT)malloc(sizeof(COSA_BACKEND_MANAGER_OBJECT));
     ASSERT_NE(g_pCosaBEManager, nullptr);
+    g_pCosaBEManager->hDiag = (PCOSA_DATAMODEL_DIAG)calloc(1, sizeof(COSA_DATAMODEL_DIAG));
+    ASSERT_NE(g_pCosaBEManager->hDiag, nullptr);
 
     PCOSA_DATAMODEL_DIAG        pMyObject   = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
     pMyObject->pRxTxStats = (PCOSA_DML_DIAG_RXTX_STATS)malloc(sizeof(COSA_DML_DIAG_RXTX_STATS));
@@ -6283,6 +6289,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
     free(pMyObject->pRxTxStats);
     pMyObject->pRxTxStats = NULL;
 
+    free(g_pCosaBEManager->hDiag);
+    g_pCosaBEManager->hDiag = NULL;
     free(g_pCosaBEManager);
     g_pCosaBEManager = NULL;
 
@@ -6292,6 +6300,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
 {
     g_pCosaBEManager = (PCOSA_BACKEND_MANAGER_OBJECT)malloc(sizeof(COSA_BACKEND_MANAGER_OBJECT));
     ASSERT_NE(g_pCosaBEManager, nullptr);
+    g_pCosaBEManager->hDiag = (PCOSA_DATAMODEL_DIAG)calloc(1, sizeof(COSA_DATAMODEL_DIAG));
+    ASSERT_NE(g_pCosaBEManager->hDiag, nullptr);
 
     PCOSA_DATAMODEL_DIAG        pMyObject   = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
     pMyObject->pRxTxStats = (PCOSA_DML_DIAG_RXTX_STATS)malloc(sizeof(COSA_DML_DIAG_RXTX_STATS));
@@ -6320,6 +6330,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
     free(pMyObject->pRxTxStats);
     pMyObject->pRxTxStats = NULL;
 
+    free(g_pCosaBEManager->hDiag);
+    g_pCosaBEManager->hDiag = NULL;
     free(g_pCosaBEManager);
     g_pCosaBEManager = NULL;
 }
@@ -6328,6 +6340,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
 {
     g_pCosaBEManager = (PCOSA_BACKEND_MANAGER_OBJECT)malloc(sizeof(COSA_BACKEND_MANAGER_OBJECT));
     ASSERT_NE(g_pCosaBEManager, nullptr);
+    g_pCosaBEManager->hDiag = (PCOSA_DATAMODEL_DIAG)calloc(1, sizeof(COSA_DATAMODEL_DIAG));
+    ASSERT_NE(g_pCosaBEManager->hDiag, nullptr);
 
     PCOSA_DATAMODEL_DIAG        pMyObject   = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
     pMyObject->pRxTxStats = (PCOSA_DML_DIAG_RXTX_STATS)malloc(sizeof(COSA_DML_DIAG_RXTX_STATS));
@@ -6354,6 +6368,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return1_rxtxstats
     free(pMyObject->pRxTxStats);
     pMyObject->pRxTxStats = NULL;
 
+    free(g_pCosaBEManager->hDiag);
+    g_pCosaBEManager->hDiag = NULL;
     free(g_pCosaBEManager);
     g_pCosaBEManager = NULL;
 }
@@ -6362,6 +6378,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return0)
 {
     g_pCosaBEManager = (PCOSA_BACKEND_MANAGER_OBJECT)malloc(sizeof(COSA_BACKEND_MANAGER_OBJECT));
     ASSERT_NE(g_pCosaBEManager, nullptr);
+    g_pCosaBEManager->hDiag = (PCOSA_DATAMODEL_DIAG)calloc(1, sizeof(COSA_DATAMODEL_DIAG));
+    ASSERT_NE(g_pCosaBEManager->hDiag, nullptr);
 
     PCOSA_DATAMODEL_DIAG        pMyObject   = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
     pMyObject->pRxTxStats = (PCOSA_DML_DIAG_RXTX_STATS)malloc(sizeof(COSA_DML_DIAG_RXTX_STATS));
@@ -6387,6 +6405,8 @@ TEST_F(CcspTandD_IP_DmlTest, X_RDKCENTRAL_COM_RxTxStats_Commit_return0)
     free(pMyObject->pRxTxStats);
     pMyObject->pRxTxStats = NULL;
 
+    free(g_pCosaBEManager->hDiag);
+    g_pCosaBEManager->hDiag = NULL;
     free(g_pCosaBEManager);
     g_pCosaBEManager = NULL;
 
