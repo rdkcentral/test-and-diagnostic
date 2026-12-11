@@ -916,10 +916,15 @@ resetNeeded()
                     fi
                     advsec_restart_agent
                 fi
-
             elif [ "$ProcessName" = "cujo-qosd" ]; then
                 echo_t "RDKB_SELFHEAL : Resetting process $ProcessName along with cujo-agent"
-                advsec_restart_agent
+                if [ -f $ADVSEC_AGENT_SHUTDOWN_COMPLETE ]; then
+                    rm $ADVSEC_AGENT_SHUTDOWN_COMPLETE
+                    /usr/ccsp/advsec/start_adv_security.sh "-disable"
+                    /usr/ccsp/advsec/start_adv_security.sh "-enable" &
+                else
+                    advsec_restart_agent
+                fi
                 t2CountNotify "SYS_SH_CUJO_NI_restart"
 
             elif [ "$ProcessName" = "PING" ]; then
