@@ -144,6 +144,13 @@ pthread_mutex_t DownloadDiagMutex            =       PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t  UploadDiagCond               =       PTHREAD_COND_INITIALIZER;
 pthread_mutex_t UploadDiagMutex              =       PTHREAD_MUTEX_INITIALIZER;
 
+#if !defined (RESOURCE_OPTIMIZATION)
+/* Defined in BbhmUdpEchoPlus (base/action); Create assigns g_UdpEchoPlusObj. */
+extern PBBHM_UDP_ECHOPLUS_OBJECT g_UdpEchoPlusObj;
+extern pthread_cond_t            UdpEchoPlusDiagCond;
+extern pthread_mutex_t           UdpEchoPlusDiagMutex;
+#endif
+
 static int validate_hostname (char *host, char *wrapped_host, size_t sizelimit)
 {
     errno_t rc;
@@ -8109,3 +8116,1858 @@ X_RDKCENTRAL_COM_RxTxStats_Rollback
     return 0;
 }
 
+
+#if !defined (RESOURCE_OPTIMIZATION)
+/***********************************************************************
+
+ APIs for Object:
+
+    IP.Diagnostics.UDPEchoDiagnostics.
+
+    *  UDPEchoDiagnostics_GetParamBoolValue
+    *  UDPEchoDiagnostics_GetParamIntValue
+    *  UDPEchoDiagnostics_GetParamUlongValue
+    *  UDPEchoDiagnostics_GetParamStringValue
+    *  UDPEchoDiagnostics_SetParamBoolValue
+    *  UDPEchoDiagnostics_SetParamIntValue
+    *  UDPEchoDiagnostics_SetParamUlongValue
+    *  UDPEchoDiagnostics_SetParamStringValue
+    *  UDPEchoDiagnostics_Validate
+    *  UDPEchoDiagnostics_Commit
+    *  UDPEchoDiagnostics_Rollback
+
+***********************************************************************/
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_GetParamBoolValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                BOOL*                       pBool
+            );
+
+    description:
+
+        This function is called to retrieve Boolean parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                BOOL*                       pBool
+                The buffer of returned boolean value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_GetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL*                       pBool
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+
+    /* check the parameter name and return the corresponding value */
+    if ( AnscEqualString(ParamName, "EnableIndividualPacketResults", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *pBool = pUdpEchoPlusInfo->EnableIndividualPacketResults;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP Echo Diagnostics---Failed to get EnableIndividualPacketResults! \n"));
+            *pBool = FALSE;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_GetParamIntValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                int*                        pInt
+            );
+
+    description:
+
+        This function is called to retrieve integer parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                int*                        pInt
+                The buffer of returned integer value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_GetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int*                        pInt
+    )
+{
+    /* check the parameter name and return the corresponding value */
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_GetParamUlongValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                ULONG*                      puLong
+            );
+
+    description:
+
+        This function is called to retrieve ULONG parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                ULONG*                      puLong
+                The buffer of returned ULONG value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_GetParamUlongValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        ULONG*                      puLong
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_UDP_ECHO_PLUS_STATS       pUdpEchoPlusStats 	= NULL;
+
+    /* check the parameter name and return the corresponding value */
+    if ( AnscEqualString(ParamName, "DiagnosticsState", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->DiagStates + 1;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get DiagnosticsState! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "Port", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *puLong = pUdpEchoPlusInfo->Port;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get Port! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "NumberOfRepetitions", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *puLong = pUdpEchoPlusInfo->NumberOfRepetitions;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get NumberOfRepetitions! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "Timeout", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *puLong = pUdpEchoPlusInfo->Timeout;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get Timeout! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "DataBlockSize", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *puLong = pUdpEchoPlusInfo->DataBlockSize;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get DataBlockSize! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "DSCP", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *puLong = pUdpEchoPlusInfo->DSCP;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get DSCP! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "InterTransmissionTime", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            *puLong = pUdpEchoPlusInfo->InterTransmissionTime;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get InterTransmissionTime! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "SuccessCount", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->SuccessCount;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get SuccessCount! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "FailureCount", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->FailureCount;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get FailureCount! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "AverageResponseTime", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->AverageResponseTime;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get AverageResponseTime! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "MinimumResponseTime", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->MinimumResponseTime;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get MinimumResponseTime! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "MaximumResponseTime", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->MaximumResponseTime;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get MaximumResponseTime! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "IndividualPacketResultNumberOfEntries", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->IndividualPacketResultNumberOfEntries;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get IndividualPacketResultNumberOfEntries! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "UDPEchoDiagnosticsMaxResults", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->UDPEchoDiagnosticsMaxResults;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get UDPEchoDiagnosticsMaxResults! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_RoundTripPacketLoss", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->RoundTripPacketLoss;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_RoundTripPacketLoss! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_SentPacketLoss", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->SentPacketLoss;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_SentPacketLoss! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_ReceivePacketLoss", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->ReceivePacketLoss;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_ReceivePacketLoss! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_RoundTripDelay", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->RoundTripDelay;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_RoundTripDelay! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_OneWayIPPacketDelayVariation", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                        (
+                            DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                        );
+        if ( pUdpEchoPlusStats )
+        {
+            *puLong = pUdpEchoPlusStats->OneWayIPPacketDelayVariation;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_OneWayIPPacketDelayVariation! \n"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ULONG
+        UDPEchoDiagnostics_GetParamStringValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                char*                       pValue,
+                ULONG*                      pUlSize
+            );
+
+    description:
+
+        This function is called to retrieve string parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                char*                       pValue,
+                The string value buffer;
+
+                ULONG*                      pUlSize
+                The buffer of length of string value;
+                Usually size of 1023 will be used.
+                If it's not big enough, put required size here and return 1;
+
+    return:     0 if succeeded;
+                1 if short of buffer size; (*pUlSize = required size)
+                -1 if not supported.
+
+**********************************************************************/
+ULONG
+UDPEchoDiagnostics_GetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pValue,
+        ULONG*                      pUlSize
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_UDP_ECHO_PLUS_STATS       pUdpEchoPlusStats 	= NULL;
+    PANSC_UNIVERSAL_TIME            pTime         	= NULL;
+    char                            pBuf[128]     	= {0};
+
+
+    /* check the parameter name and return the corresponding value */
+    if ( AnscEqualString(ParamName, "Interface", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            AnscCopyString(pValue, pUdpEchoPlusInfo->Interface);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get Interface! \n"));
+            return -1;
+        }
+
+        return 0;
+    }
+
+    if ( AnscEqualString(ParamName, "Host", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            AnscCopyString(pValue, pUdpEchoPlusInfo->Host);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get Host! \n"));
+            return -1;
+        }
+
+        return 0;
+    }
+
+    if ( AnscEqualString(ParamName, "ProtocolVersion", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            AnscCopyString(pValue, pUdpEchoPlusInfo->ProtocolVersion);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get ProtocolVersion! \n"));
+            return -1;
+        }
+
+        return 0;
+    }
+
+    if ( AnscEqualString(ParamName, "IPAddressUsed", TRUE))
+    {
+        if ( pUdpEchoPlusInfo )
+        {
+            AnscCopyString(pValue, pUdpEchoPlusInfo->IPAddressUsed);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get IPAddressUsed! \n"));
+            return -1;
+        }
+
+        return 0;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_TestStartTime", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                            (
+                                DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                            );
+
+        if ( pUdpEchoPlusStats )
+        {
+            pTime = (PANSC_UNIVERSAL_TIME)&pUdpEchoPlusStats->TestStartTime;
+
+            _ansc_sprintf
+            (
+                pBuf,
+                "%.4d-%.2d-%.2dT%.2d:%.2d:%.2d.%.6luZ",
+                pTime->Year,
+                pTime->Month,
+                pTime->DayOfMonth,
+                pTime->Hour,
+                pTime->Minute,
+                pTime->Second,
+                pTime->MicroSecond
+            );
+
+            AnscCopyString(pValue, pBuf);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_TestStartTime! \n"));
+
+            return -1;
+        }
+
+        return 0;
+    }
+
+    if ( AnscEqualString(ParamName, "X_RDK-COM_TestEndTime", TRUE))
+    {
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults
+                            (
+                                DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                            );
+
+        if ( pUdpEchoPlusStats )
+        {
+            pTime = (PANSC_UNIVERSAL_TIME)&pUdpEchoPlusStats->TestEndTime;
+
+            _ansc_sprintf
+            (
+                pBuf,
+                "%.4d-%.2d-%.2dT%.2d:%.2d:%.2d.%.6luZ",
+                pTime->Year,
+                pTime->Month,
+                pTime->DayOfMonth,
+                pTime->Hour,
+                pTime->Minute,
+                pTime->Second,
+                pTime->MicroSecond
+            );
+
+            AnscCopyString(pValue, pBuf);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get X_RDK-COM_TestEndTime! \n"));
+
+            return -1;
+        }
+
+        return 0;
+    }
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return -1;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_SetParamBoolValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                BOOL                        bValue
+            );
+
+    description:
+
+        This function is called to set BOOL parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                BOOL                        bValue
+                The updated BOOL value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_SetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL                        bValue
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+
+    pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_None;
+    /* check the parameter name and set the corresponding value */
+    if ( AnscEqualString(ParamName, "EnableIndividualPacketResults", TRUE))
+    {
+        pUdpEchoPlusInfo->EnableIndividualPacketResults = bValue;
+        return TRUE;
+    }
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_SetParamIntValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                int                         iValue
+            );
+
+    description:
+
+        This function is called to set integer parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                int                         iValue
+                The updated integer value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_SetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int                         iValue
+    )
+{
+    /* check the parameter name and set the corresponding value */
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_SetParamUlongValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                ULONG                       uValue
+            );
+
+    description:
+
+        This function is called to set ULONG parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                ULONG                       uValue
+                The updated ULONG value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_SetParamUlongValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        ULONG                       uValue
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_TR143_UDP_ECHO_CONFIG     pUdpEchoInfo        = pMyObject->hDiagUdpechoSrvInfo;
+
+    pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_None;
+
+     if ( AnscEqualString(ParamName, "DiagnosticsState", TRUE))
+    {
+        uValue--;
+        if (uValue == (ULONG)DSLH_TR143_DIAGNOSTIC_Requested )
+        {
+              /*Checking if a test is on-going or not*/
+             if (g_UdpEchoPlusObj && g_UdpEchoPlusObj->bIsUdpEchoPlusDiagOn)
+             {
+               return FALSE;
+             }
+             else
+             {
+                  if((pUdpEchoInfo->EchoPlusEnabled == true) && (pUdpEchoInfo->EchoPlusSupported == true))
+                {
+                        pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_Requested;
+                        return TRUE;
+                }
+                AnscTraceWarning(("Failed EchoPlusEnabled not True'%s'\n", ParamName));
+                return FALSE;
+             }
+        }
+        else if (uValue == (ULONG)DSLH_TR143_DIAGNOSTIC_Canceled)
+        {
+           AnscTraceWarning(("Canceled'%s'\n", ParamName));
+           if (g_UdpEchoPlusObj && g_UdpEchoPlusObj->bIsUdpEchoPlusDiagOn)
+           {
+               pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_Canceled;
+               return TRUE;
+           }
+        }
+    }
+
+    if ( AnscEqualString(ParamName, "Port", TRUE))
+    {
+        if ( uValue == 0 || uValue > 65535 )
+        {
+            return FALSE;
+        }
+
+        pUdpEchoPlusInfo->Port = uValue;
+        return TRUE;
+    }
+
+if ( AnscEqualString(ParamName, "NumberOfRepetitions", TRUE))
+    {
+        if ( uValue == 0 )
+        {
+            return FALSE;
+        }
+	
+	if((uValue<0) || (uValue>255)){
+            return FALSE;
+        }
+        else{
+            pUdpEchoPlusInfo->NumberOfRepetitions = uValue;
+            return TRUE;
+        }
+    }
+
+    if ( AnscEqualString(ParamName, "Timeout", TRUE))
+    {
+        if ( uValue == 0 )
+        {
+            return FALSE;
+        }
+
+        pUdpEchoPlusInfo->Timeout = uValue;
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "DataBlockSize", TRUE))
+    {
+        if ( uValue == 0 )
+        {
+            return FALSE;
+        }
+
+        pUdpEchoPlusInfo->DataBlockSize = uValue;
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "DSCP", TRUE))
+    {
+        /* DSCP is 6-bit (0..63); 0 is valid unmarked traffic */
+        if ( uValue > 63 )
+        {
+            return FALSE;
+        }
+
+        pUdpEchoPlusInfo->DSCP = uValue;
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "InterTransmissionTime", TRUE))
+    {
+        if ( uValue == 0 )
+        {
+            return FALSE;
+        }
+
+        pUdpEchoPlusInfo->InterTransmissionTime = uValue;
+        return TRUE;
+    }
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_SetParamStringValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                char*                       pString
+            );
+
+    description:
+
+        This function is called to set string parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                char*                       pString
+                The updated string value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_SetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pString
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+
+    pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_None;
+    /* check the parameter name and set the corresponding value */
+    if ( AnscEqualString(ParamName, "Interface", TRUE))
+    {
+        AnscCopyString(pUdpEchoPlusInfo->Interface, pString);
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "Host", TRUE))
+    {
+        AnscCopyString(pUdpEchoPlusInfo->Host, pString);
+        return TRUE;
+    }
+
+    if ( AnscEqualString(ParamName, "ProtocolVersion", TRUE))
+    {
+        AnscCopyString(pUdpEchoPlusInfo->ProtocolVersion, pString);
+        return TRUE;
+    }
+
+    AnscTraceWarning(("Unsupported parameter '%s'\n", ParamName));
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        UDPEchoDiagnostics_Validate
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       pReturnParamName,
+                ULONG*                      puLength
+            );
+
+    description:
+
+        This function is called to finally commit all the update.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       pReturnParamName,
+                The buffer (128 bytes) of parameter name if there's a validation.
+
+                ULONG*                      puLength
+                The output length of the param name.
+
+    return:     TRUE if there's no validation.
+
+**********************************************************************/
+BOOL
+UDPEchoDiagnostics_Validate
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       pReturnParamName,
+        ULONG*                      puLength
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+    char*                           pAddrName           = NULL;
+    errno_t                         rc                  = -1;
+
+    if ( pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Requested || AnscSizeOfString(pUdpEchoPlusInfo->Interface) > 0 )
+    {
+       if(AnscSizeOfString(pUdpEchoPlusInfo->Interface) > 0)
+            pAddrName = CosaGetInterfaceAddrByName(pUdpEchoPlusInfo->Interface);
+       else
+            pAddrName = CosaGetInterfaceAddrByName("Device.IP.Interface.1.IPv6Address.2.IPAddress");
+
+        if(!pAddrName || strcmp(pAddrName, "::") == 0 || !isValidIPv6Address(pAddrName))
+        {
+            if (pAddrName)
+            {
+                AnscFreeMemory(pAddrName);
+            }
+            pAddrName = CosaGetInterfaceAddrByName("Device.IP.Interface.1.IPv4Address.1.IPAddress");
+        }
+
+        if(strcmp(pAddrName,"::") && (isValidIPv4Address(pAddrName) || isValidIPv6Address(pAddrName)))
+        {
+            rc = strcpy_s(pUdpEchoPlusInfo->IPAddressUsed, sizeof(pUdpEchoPlusInfo->IPAddressUsed) ,pAddrName);
+            ERR_CHK(rc);
+            AnscFreeMemory(pAddrName);
+        }
+        else
+        {
+            AnscFreeMemory(pAddrName);
+            rc = strcpy_s(pReturnParamName, *puLength ,"Interface");
+            ERR_CHK(rc);
+            pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_None;
+            return FALSE;
+        }
+    }
+
+    if ( pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Requested
+       && !AnscSizeOfString(pUdpEchoPlusInfo->Host) )
+    {
+            if (!AnscSizeOfString(pUdpEchoPlusInfo->Host))
+            {
+                AnscCopyString(pReturnParamName, "Host");
+                return FALSE;
+            }
+    }
+
+    return TRUE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ULONG
+        UDPEchoDiagnostics_Commit
+            (
+                ANSC_HANDLE                 hInsContext
+            );
+
+    description:
+
+        This function is called to finally commit all the update.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+    return:     The status of the operation.
+
+**********************************************************************/
+ULONG
+UDPEchoDiagnostics_Commit
+    (
+        ANSC_HANDLE                 hInsContext
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject     	= (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo  	= pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_TR143_UDP_ECHO_CONFIG     pUdpEchoInfo        = pMyObject->hDiagUdpechoSrvInfo;
+    
+    char PrevDiagState[DEF_SIZE]                 = {0};
+    char CurrDiagState[DEF_SIZE]                 = {0};
+    char buffer[DEF_SIZE_128]                    = {0};
+    
+    getDiagnosticState(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus, PrevDiagState);
+    if (!(g_UdpEchoPlusObj && g_UdpEchoPlusObj->bIsUdpEchoPlusDiagOn) && (pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Requested))
+    {
+            if((pUdpEchoInfo->EchoPlusEnabled == true) && (pUdpEchoInfo->EchoPlusSupported == true))
+	    {
+		    CosaDmlDiagScheduleDiagnostic
+			    	(
+                    		DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus,
+                   	 	(ANSC_HANDLE)pUdpEchoPlusInfo
+				);
+            }
+    }
+    else if ((g_UdpEchoPlusObj && g_UdpEchoPlusObj->bIsUdpEchoPlusDiagOn) && ((pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Requested) || (pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Canceled)))
+    {
+            struct timespec ts;
+
+            if (clock_gettime(CLOCK_REALTIME, &ts) == -1)
+            {
+                CcspTraceError(("%s: Error fetching realtime\n", __FUNCTION__));
+            }
+            ts.tv_sec += 5;     /*5s timeout for the wait*/
+
+            pthread_mutex_lock(&UdpEchoPlusDiagMutex);
+            CcspTraceWarning(("%s : Cancelling on-going UDPEchoPlus diagnostics\n", __FUNCTION__));
+            CosaDmlDiagCancelDiagnostic(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus);
+            pthread_cond_timedwait(&UdpEchoPlusDiagCond, &UdpEchoPlusDiagMutex, &ts);
+            pthread_mutex_unlock(&UdpEchoPlusDiagMutex);
+
+            if ((pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Requested) && !(g_UdpEchoPlusObj && g_UdpEchoPlusObj->bIsUdpEchoPlusDiagOn))
+            {
+                 CosaDmlDiagScheduleDiagnostic(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus,(ANSC_HANDLE)pUdpEchoPlusInfo);
+            }
+            else
+            {
+                 CosaDmlDiagSetState(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus, DSLH_TR143_DIAGNOSTIC_None);
+                 getDiagnosticState(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus, CurrDiagState);
+                 snprintf(buffer, sizeof(buffer), "%d,%s,%s,ccsp_string", CCSP_COMPONENT_ID_NOTIFY_COMP, CurrDiagState, PrevDiagState);
+                 Notify_change("Device.IP.Diagnostics.UDPEchoDiagnostics.DiagnosticsState", buffer);
+            }
+    }
+    else
+    {
+            pUdpEchoPlusInfo->DiagnosticsState = DSLH_TR143_DIAGNOSTIC_None;
+            getDiagnosticState(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus, CurrDiagState);
+            snprintf(buffer, sizeof(buffer), "%d,%s,%s,ccsp_string", CCSP_COMPONENT_ID_NOTIFY_COMP, CurrDiagState, PrevDiagState);
+            Notify_change("Device.IP.Diagnostics.UDPEchoDiagnostics.DiagnosticsState", buffer);
+
+    }
+    return 0;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ULONG
+        UDPEchoDiagnostics_Rollback
+            (
+                ANSC_HANDLE                 hInsContext
+            );
+
+    description:
+
+        This function is called to roll back the update whenever there's a
+        validation found.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+    return:     The status of the operation.
+
+**********************************************************************/
+ULONG
+UDPEchoDiagnostics_Rollback
+    (
+        ANSC_HANDLE                 hInsContext
+    )
+{
+    PCOSA_DATAMODEL_DIAG               pMyObject       = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO     pUdpEchoPlusInfo= pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO     pUdpEchoPlusPreInfo = NULL;
+
+    if ( !pUdpEchoPlusInfo )
+    {
+        return ANSC_STATUS_FAILURE;
+    }
+
+    DslhInitUDPEchoPlusInfo(pUdpEchoPlusInfo);
+
+    pUdpEchoPlusPreInfo = (PDSLH_TR143_UDP_ECHO_PLUS_INFO)CosaDmlDiagGetConfigs
+                    (
+                        DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus
+                    );
+
+    if ( pUdpEchoPlusPreInfo )
+    {
+	AnscCopyString(pUdpEchoPlusInfo->Interface, pUdpEchoPlusPreInfo->Interface);
+        AnscCopyString(pUdpEchoPlusInfo->Host, pUdpEchoPlusPreInfo->Host);
+        AnscCopyString(pUdpEchoPlusInfo->ProtocolVersion, pUdpEchoPlusPreInfo->ProtocolVersion);
+        AnscCopyString(pUdpEchoPlusInfo->IPAddressUsed, pUdpEchoPlusPreInfo->IPAddressUsed);
+        pUdpEchoPlusInfo->DiagnosticsState              = pUdpEchoPlusPreInfo->DiagnosticsState;
+        pUdpEchoPlusInfo->Port                          = pUdpEchoPlusPreInfo->Port;
+        pUdpEchoPlusInfo->NumberOfRepetitions           = pUdpEchoPlusPreInfo->NumberOfRepetitions;
+        pUdpEchoPlusInfo->Timeout                       = pUdpEchoPlusPreInfo->Timeout;
+        pUdpEchoPlusInfo->DataBlockSize                 = pUdpEchoPlusPreInfo->DataBlockSize;
+        pUdpEchoPlusInfo->DSCP                          = pUdpEchoPlusPreInfo->DSCP;
+        pUdpEchoPlusInfo->InterTransmissionTime         = pUdpEchoPlusPreInfo->InterTransmissionTime;
+        pUdpEchoPlusInfo->EnableIndividualPacketResults = pUdpEchoPlusPreInfo->EnableIndividualPacketResults;
+        AnscFreeMemory(pUdpEchoPlusPreInfo);
+    }
+    else
+    {
+        AnscTraceWarning(("UDP Echo Plus Diagnostics---Failed to get previous configuration!\n"));
+    }
+
+    return 0;
+}
+
+/***********************************************************************
+
+
+ APIs for Object:
+
+    IP.Diagnostics.UDPEcho­Diagnostics.IndividualPacketResult.{i}.
+
+    *  IndividualPacketResult_GetEntryCount
+    *  IndividualPacketResult_GetEntry
+    *  IndividualPacketResult_IsUpdated
+    *  IndividualPacketResult_Synchronize
+    *  IndividualPacketResult_GetParamBoolValue
+    *  IndividualPacketResult_GetParamIntValue
+    *  IndividualPacketResult_GetParamUlongValue
+    *  IndividualPacketResult_GetParamStringValue
+
+***********************************************************************/
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ULONG
+        IndividualPacketResult_GetEntryCount
+            (
+                ANSC_HANDLE                 hInsContext
+            );
+
+    description:
+
+        This function is called to retrieve the count of the table.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+    return:     The count of the table
+
+**********************************************************************/
+ULONG
+IndividualPacketResult_GetEntryCount
+    (
+        ANSC_HANDLE                 hInsContext
+    )
+{
+    PDSLH_UDP_ECHO_PLUS_STATS       pUdpEchoPlusStats   = NULL;
+    pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus);
+
+    if ( pUdpEchoPlusStats && pUdpEchoPlusStats->DiagStates != DSLH_DIAG_STATE_TYPE_None
+         && pUdpEchoPlusStats->DiagStates != DSLH_DIAG_STATE_TYPE_Requested )
+    {
+        AnscTraceWarning((" pUdpEchoPlusStats->IndividualPacketResultNumberOfEntries = %lu\n",pUdpEchoPlusStats->IndividualPacketResultNumberOfEntries));
+        return pUdpEchoPlusStats->IndividualPacketResultNumberOfEntries;
+    }
+
+    return 0;
+
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ANSC_HANDLE
+        IndividualPacketResult_GetEntry
+            (
+                ANSC_HANDLE                 hInsContext,
+                ULONG                       nIndex,
+                ULONG*                      pInsNumber
+            );
+
+    description:
+
+        This function is called to retrieve the entry specified by the index.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                ULONG                       nIndex,
+                The index of this entry;
+
+                ULONG*                      pInsNumber
+                The output instance number;
+
+    return:     The handle to identify the entry
+
+**********************************************************************/
+
+ANSC_HANDLE
+IndividualPacketResult_GetEntry
+    (
+        ANSC_HANDLE                 hInsContext,
+        ULONG                       nIndex,
+        ULONG*                      pInsNumber
+    )
+{
+    PCOSA_DATAMODEL_DIAG            pMyObject           = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo    = pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_UDP_ECHO_PLUS_STATS       pUdpEchoPlusStats   = NULL;
+    PDSLH_TR143_UDPECHOPLUS_ENTRY   pEchoPlusInfo      = (PDSLH_TR143_UDPECHOPLUS_ENTRY )NULL;
+    pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus);
+
+    if(pUdpEchoPlusInfo->EnableIndividualPacketResults == false)
+    {
+            AnscTraceWarning(("EnableIndividualPacketResults is false\n"));
+            return  (ANSC_HANDLE)NULL;
+    }
+
+    if ( pUdpEchoPlusStats )
+    {
+        pEchoPlusInfo = (PDSLH_TR143_UDPECHOPLUS_ENTRY)pUdpEchoPlusStats->hDiaginfo;
+    }
+
+    if ( !pEchoPlusInfo )
+    {
+        return  (ANSC_HANDLE)NULL;
+    }
+
+    if ( nIndex >= pUdpEchoPlusStats->IndividualPacketResultNumberOfEntries )
+    {
+        return  (ANSC_HANDLE)NULL;
+    }
+
+    *pInsNumber  = nIndex + 1;
+    return &pEchoPlusInfo[nIndex];
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        IndividualPacketResult_IsUpdated
+            (
+                ANSC_HANDLE                 hInsContext
+            );
+
+    description:
+
+        This function is checking whether the table is updated or not.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+    return:     TRUE or FALSE.
+
+**********************************************************************/
+
+BOOL
+IndividualPacketResult_IsUpdated
+    (
+        ANSC_HANDLE                 hInsContext
+    )
+{
+    PCOSA_DATAMODEL_DIAG               pMyObject           = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO     pUdpEchoPlusInfo    = pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_UDP_ECHO_PLUS_STATS          pUdpEchoPlusStats   = NULL;
+
+    if ( !pUdpEchoPlusInfo )
+    {
+        return FALSE;
+    }
+
+    pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus);
+
+    if ( pUdpEchoPlusStats && pUdpEchoPlusStats->UpdatedAt != pUdpEchoPlusInfo->UpdatedAt )
+    {
+        return  TRUE;
+    }
+    return TRUE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ULONG
+        IndividualPacketResult_Synchronize
+            (
+                ANSC_HANDLE                 hInsContext
+            );
+
+    description:
+
+        This function is called to synchronize the table.
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+    return:     The status of the operation.
+
+**********************************************************************/
+
+
+ULONG
+IndividualPacketResult_Synchronize
+    (
+        ANSC_HANDLE                 hInsContext
+    )
+{
+    PCOSA_DATAMODEL_DIAG               pMyObject           = (PCOSA_DATAMODEL_DIAG)g_pCosaBEManager->hDiag;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO     pUdpEchoPlusInfo    = pMyObject->hDiagUdpEchoPlusInfo;
+    PDSLH_UDP_ECHO_PLUS_STATS          pUdpEchoPlusStats   = NULL;
+
+     if ( !pUdpEchoPlusInfo )
+    {
+        return ANSC_STATUS_FAILURE;
+    }
+
+    pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus);
+
+    if ( !pUdpEchoPlusStats )
+    {
+
+        return  ANSC_STATUS_FAILURE;
+    }
+
+    pUdpEchoPlusInfo->UpdatedAt = pUdpEchoPlusStats->UpdatedAt;
+
+    return  ANSC_STATUS_SUCCESS;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        IndividualPacketResult_GetParamBoolValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                BOOL*                       pBool
+            );
+
+    description:
+
+        This function is called to retrieve Boolean parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                BOOL*                       pBool
+                The buffer of returned boolean value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+IndividualPacketResult_GetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL*                       pBool
+    )
+{
+
+    PDSLH_TR143_UDPECHOPLUS_ENTRY   pEchoPlusInfo      = (PDSLH_TR143_UDPECHOPLUS_ENTRY)hInsContext;
+     if ( !pEchoPlusInfo )
+    {
+        AnscTraceWarning(("Fail to get result parameters hInsContext!\n"));
+
+        return FALSE;
+    }
+
+    if (strcmp(ParamName, "PacketSuccess") == 0)
+    {
+        *pBool    =  pEchoPlusInfo->PacketSuccess;
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        IndividualPacketResult_GetParamIntValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                int*                        pInt
+            );
+
+    description:
+
+        This function is called to retrieve integer parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                int*                        pInt
+                The buffer of returned integer value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+IndividualPacketResult_GetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int*                        pInt
+    )
+{
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        BOOL
+        IndividualPacketResult_GetParamUlongValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                ULONG*                      puLong
+            );
+
+    description:
+
+        This function is called to retrieve ULONG parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                ULONG*                      puLong
+                The buffer of returned ULONG value;
+
+    return:     TRUE if succeeded.
+
+**********************************************************************/
+
+BOOL
+IndividualPacketResult_GetParamUlongValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        ULONG*                      puLong
+    )
+{
+    PDSLH_TR143_UDPECHOPLUS_ENTRY   pEchoPlusInfo      = (PDSLH_TR143_UDPECHOPLUS_ENTRY)hInsContext;
+
+     if ( !pEchoPlusInfo )
+    {
+        AnscTraceWarning(("Fail to get result parameters hInsContext!\n"));
+
+        return FALSE;
+    }
+
+    if (strcmp(ParamName, "TestGenSN") == 0)
+    {
+        if ( pEchoPlusInfo )
+        {
+            *puLong = pEchoPlusInfo->TestGenSN;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get TestGenSN\n!"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if (strcmp(ParamName, "TestRespSN") == 0)
+    {
+        if ( pEchoPlusInfo )
+        {
+            *puLong = pEchoPlusInfo->TestRespSN;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get TestRespSN\n!"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if (strcmp(ParamName, "TestRespRcvTimeStamp") == 0)
+    {
+        if ( pEchoPlusInfo )
+        {
+            *puLong = pEchoPlusInfo->TestRespRcvTimeStamp;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get TestRespRcvTimeStamp\n!"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    if (strcmp(ParamName, "TestRespReplyTimeStamp") == 0)
+    {
+        if ( pEchoPlusInfo )
+        {
+            *puLong = pEchoPlusInfo->TestRespReplyTimeStamp;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get TestRespReplyTimeStamp\n!"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+    
+    if (strcmp(ParamName, "TestRespReplyFailureCount") == 0)
+    {
+        if ( pEchoPlusInfo )
+        {
+            *puLong = pEchoPlusInfo->TestRespReplyFailureCount;
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get TestRespReplyFailureCount\n!"));
+            *puLong = 0;
+            return FALSE;
+        }
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+/**********************************************************************
+
+    caller:     owner of this object
+
+    prototype:
+
+        ULONG
+        IndividualPacketResult_GetParamStringValue
+            (
+                ANSC_HANDLE                 hInsContext,
+                char*                       ParamName,
+                char*                       pValue,
+                ULONG*                      pUlSize
+            );
+
+    description:
+
+        This function is called to retrieve string parameter value;
+
+    argument:   ANSC_HANDLE                 hInsContext,
+                The instance handle;
+
+                char*                       ParamName,
+                The parameter name;
+
+                char*                       pValue,
+                The string value buffer;
+
+                ULONG*                      pUlSize
+                The buffer of length of string value;
+                Usually size of 1023 will be used.
+                If it's not big enough, put required size here and return 1;
+
+    return:     0 if succeeded;
+                1 if short of buffer size; (*pUlSize = required size)
+                -1 if not supported.
+
+**********************************************************************/
+
+
+ULONG
+IndividualPacketResult_GetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pValue,
+        ULONG*                      pUlSize
+    )
+{
+    PDSLH_TR143_UDPECHOPLUS_ENTRY   pEchoPlusInfo      = (PDSLH_TR143_UDPECHOPLUS_ENTRY)hInsContext;
+    PANSC_UNIVERSAL_TIME            pTime               = NULL;
+    char                            pBuf[128]           = {0};
+
+    if ( AnscEqualString(ParamName, "PacketSendTime", TRUE))
+        {
+
+        if ( pEchoPlusInfo )
+        {
+            pTime = (PANSC_UNIVERSAL_TIME)&pEchoPlusInfo->PacketSendTime;
+
+            _ansc_sprintf
+            (
+                pBuf,
+                "%.4d-%.2d-%.2dT%.2d:%.2d:%.2d.%.6luZ",
+                pTime->Year,
+                pTime->Month,
+                pTime->DayOfMonth,
+                pTime->Hour,
+                pTime->Minute,
+                pTime->Second,
+                pTime->MicroSecond
+            );
+		AnscCopyString(pValue, pBuf);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get PacketSendTime! \n"));
+
+            return -1;
+        }
+        }
+
+    if ( AnscEqualString(ParamName, "PacketReceiveTime", TRUE))
+        {
+
+        if ( pEchoPlusInfo )
+        {
+            pTime = (PANSC_UNIVERSAL_TIME)&pEchoPlusInfo->PacketReceiveTime;
+
+            _ansc_sprintf
+            (
+                pBuf,
+                "%.4d-%.2d-%.2dT%.2d:%.2d:%.2d.%.6luZ",
+                pTime->Year,
+                pTime->Month,
+                pTime->DayOfMonth,
+                pTime->Hour,
+                pTime->Minute,
+                pTime->Second,
+                pTime->MicroSecond
+            );
+
+            AnscCopyString(pValue, pBuf);
+        }
+        else
+        {
+            AnscTraceWarning(("UDP echo Diagnostics---Failed to get PacketReceiveTime! \n"));
+
+            return -1;
+        }
+        }
+
+
+        return 0;
+}
+
+#endif /* !RESOURCE_OPTIMIZATION */

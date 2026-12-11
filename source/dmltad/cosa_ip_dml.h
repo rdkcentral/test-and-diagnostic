@@ -884,6 +884,186 @@ UDPEchoConfig_Rollback
         ANSC_HANDLE                 hInsContext
     );
 
+
+/***********************************************************************
+
+ APIs for Object:
+
+    IP.Diagnostics.UDPEchoDiagnostics.
+
+    *  UDPEchoDiagnostics_GetParamBoolValue
+    *  UDPEchoDiagnostics_GetParamIntValue
+    *  UDPEchoDiagnostics_GetParamUlongValue
+    *  UDPEchoDiagnostics_GetParamStringValue
+    *  UDPEchoDiagnostics_SetParamBoolValue
+    *  UDPEchoDiagnostics_SetParamIntValue
+    *  UDPEchoDiagnostics_SetParamUlongValue
+    *  UDPEchoDiagnostics_SetParamStringValue
+    *  UDPEchoDiagnostics_Validate
+    *  UDPEchoDiagnostics_Commit
+    *  UDPEchoDiagnostics_Rollback
+
+***********************************************************************/
+BOOL
+UDPEchoDiagnostics_GetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL*                       pBool
+    );
+
+BOOL
+UDPEchoDiagnostics_GetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int*                        pInt
+    );
+
+BOOL
+UDPEchoDiagnostics_GetParamUlongValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        ULONG*                      pUlong
+    );
+
+ULONG
+UDPEchoDiagnostics_GetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pValue,
+        ULONG*                      pUlSize
+    );
+
+BOOL
+UDPEchoDiagnostics_SetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL                        bValue
+    );
+
+BOOL
+UDPEchoDiagnostics_SetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int                         value
+    );
+
+BOOL
+UDPEchoDiagnostics_SetParamUlongValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        ULONG                       uValuepUlong
+    );
+
+BOOL
+UDPEchoDiagnostics_SetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       strValue
+    );
+
+BOOL
+UDPEchoDiagnostics_Validate
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       pReturnParamName,
+        ULONG*                      puLength
+    );
+
+ULONG
+UDPEchoDiagnostics_Commit
+    (
+        ANSC_HANDLE                 hInsContext
+    );
+
+ULONG
+UDPEchoDiagnostics_Rollback
+    (
+        ANSC_HANDLE                 hInsContext
+    );
+
+/***********************************************************************
+
+ APIs for Object:
+
+    IP.Diagnostics.UDPEchoDiagnostics.IndividualPacketResult.{i}.
+
+    *  IndividualPacketResult_GetEntryCount
+    *  IndividualPacketResult_GetEntry
+    *  IndividualPacketResult_IsUpdated
+    *  IndividualPacketResult_Synchronize
+    *  IndividualPacketResult_GetParamBoolValue
+    *  IndividualPacketResult_GetParamIntValue
+    *  IndividualPacketResult_GetParamUlongValue
+    *  IndividualPacketResult_GetParamStringValue
+
+***********************************************************************/
+
+ULONG
+IndividualPacketResult_GetEntryCount
+    (
+        ANSC_HANDLE
+    );
+
+ANSC_HANDLE
+IndividualPacketResult_GetEntry
+    (
+        ANSC_HANDLE                 hInsContext,
+        ULONG                       nIndex,
+        ULONG*                      pInsNumber
+    );
+
+BOOL
+IndividualPacketResult_IsUpdated
+    (
+        ANSC_HANDLE                 hInsContext
+    );
+
+ULONG
+IndividualPacketResult_Synchronize
+    (
+        ANSC_HANDLE                 hInsContext
+    );
+
+BOOL
+IndividualPacketResult_GetParamBoolValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        BOOL*                       pBool
+    );
+
+BOOL
+IndividualPacketResult_GetParamIntValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        int*                        pInt
+    );
+
+BOOL
+IndividualPacketResult_GetParamUlongValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        ULONG*                      pUlong
+    );
+
+ULONG
+IndividualPacketResult_GetParamStringValue
+    (
+        ANSC_HANDLE                 hInsContext,
+        char*                       ParamName,
+        char*                       pValue,
+        ULONG*                      pUlSize
+    );
 /***********************************************************************
 
 

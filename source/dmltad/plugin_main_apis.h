@@ -85,6 +85,7 @@
 #include "bbhm_download_interface.h"
 #include "bbhm_upload_interface.h"
 #include "bbhm_udpecho_interface.h"
+#include "bbhm_udpechoplus_interface.h"
 
 
 extern PCOSA_DIAG_PLUGIN_INFO             g_pCosaDiagPluginInfo;

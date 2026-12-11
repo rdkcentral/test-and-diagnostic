@@ -69,6 +69,8 @@
 #include "bbhm_upload_exported_api.h"
 #include "bbhm_udpecho_interface.h"
 #include "bbhm_udpecho_exported_api.h"
+#include "bbhm_udpechoplus_interface.h"
+#include "bbhm_udpechoplus_exported_api.h"
 #else
 #include "dslh_definitions_diagnostics.h"
 #endif
@@ -83,6 +85,7 @@ extern PBBHM_DIAG_NS_LOOKUP_OBJECT     g_DiagNSLookupObj;
 extern PBBHM_DOWNLOAD_DIAG_OBJECT      g_DiagDownloadObj;
 extern PBBHM_UPLOAD_DIAG_OBJECT        g_DiagUploadObj;
 extern PBBHM_UDP_ECHOSRV_OBJECT        g_UdpechoObj;
+extern PBBHM_UDP_ECHOPLUS_OBJECT       g_UdpEchoPlusObj;
 #endif
 
 void AutoTfl_TriggerOnWanStatus(void);
@@ -108,6 +111,7 @@ COSA_Diag_Init
     PBBHM_DOWNLOAD_DIAG_OBJECT      pDiagDownloadObj     = (PBBHM_DOWNLOAD_DIAG_OBJECT     )NULL;
     PBBHM_UPLOAD_DIAG_OBJECT        pDiagUploadObj       = (PBBHM_UPLOAD_DIAG_OBJECT       )NULL;
     PBBHM_UDP_ECHOSRV_OBJECT        pUdpechoObj          = (PBBHM_UDP_ECHOSRV_OBJECT       )NULL;
+    PBBHM_UDP_ECHOPLUS_OBJECT       pUdpEchoPlusObj	 = (PBBHM_UDP_ECHOPLUS_OBJECT	   )NULL;
 #endif
     
     g_MessageBusHandle = hMessageBus;
@@ -160,6 +164,14 @@ COSA_Diag_Init
                 (ANSC_HANDLE)NULL,
                 (ANSC_HANDLE)NULL
             );
+
+    pUdpEchoPlusObj = 
+        (PBBHM_UDP_ECHOPLUS_OBJECT)BbhmCreateUDPEchoPlus
+            (
+                (ANSC_HANDLE)NULL,
+                (ANSC_HANDLE)NULL,
+                (ANSC_HANDLE)NULL
+            );
 #endif
 
     if ( pDiagIpPingObj )
@@ -191,6 +203,11 @@ COSA_Diag_Init
     if ( pUdpechoObj )
     {
         pUdpechoObj->Engage((ANSC_HANDLE)pUdpechoObj);
+    }
+
+    if ( pUdpEchoPlusObj )
+    {
+        pUdpEchoPlusObj->Engage((ANSC_HANDLE)pUdpEchoPlusObj);
     }
 
     /* Pre-train TFL after WAN up: wait wan-status=started → Requested/StartDiag. */
@@ -326,6 +343,24 @@ COSA_Diag_GetResults
                 return  g_UdpechoObj->GetResult((ANSC_HANDLE)g_UdpechoObj);
             }            
             break;            
+
+        case DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus: 
+
+            if ( !g_UdpEchoPlusObj )
+            {
+                return  (ANSC_HANDLE)NULL;
+            }
+            else
+            {
+                returnStatus = g_UdpEchoPlusObj->RetrieveResult((ANSC_HANDLE)g_UdpEchoPlusObj);
+                if ( returnStatus != ANSC_STATUS_SUCCESS )
+                {
+                    return NULL;
+                }
+
+                return  g_UdpEchoPlusObj->GetResult((ANSC_HANDLE)g_UdpEchoPlusObj);
+            }            
+            break;            
 #endif
 
     default:
@@ -383,6 +418,18 @@ COSA_Diag_GetConfigs
 
             break;            
 
+
+        case DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus:
+            if ( !g_UdpEchoPlusObj )
+            {
+                return  (ANSC_HANDLE)NULL;
+            }
+            else
+            {
+                return  g_UdpEchoPlusObj->GetConfig((ANSC_HANDLE)g_UdpEchoPlusObj);
+            }  
+
+            break;            
     }
 #endif
 
@@ -406,6 +453,7 @@ COSA_Diag_ScheduleDiagnostic
     PDSLH_TR143_DOWNLOAD_DIAG_INFO  pDownloadInfo  = (PDSLH_TR143_DOWNLOAD_DIAG_INFO)hDiagInfo;
     PDSLH_TR143_UPLOAD_DIAG_INFO    pUploadInfo    = (PDSLH_TR143_UPLOAD_DIAG_INFO)hDiagInfo;
     PDSLH_TR143_UDP_ECHO_CONFIG     pUdpEchoInfo       = (PDSLH_TR143_UDP_ECHO_CONFIG)hDiagInfo;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo       = (PDSLH_TR143_UDP_ECHO_PLUS_INFO)hDiagInfo;
 #endif
 
 
@@ -560,6 +608,31 @@ COSA_Diag_ScheduleDiagnostic
 
             }
             break;              
+
+        case DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus:
+
+            if ( !g_UdpEchoPlusObj )
+            {
+                return  ANSC_STATUS_INTERNAL_ERROR;
+            }
+            else
+            {
+                returnStatus = g_UdpEchoPlusObj->StopDiag((ANSC_HANDLE)g_UdpEchoPlusObj);
+
+                returnStatus = g_UdpEchoPlusObj->SetDiagParams
+                                (
+                                    (ANSC_HANDLE)g_UdpEchoPlusObj,
+                                    hDiagInfo
+                                );
+
+                if ( pUdpEchoPlusInfo->DiagnosticsState == DSLH_TR143_DIAGNOSTIC_Requested )
+                {
+                    returnStatus = g_UdpEchoPlusObj->StartDiag((ANSC_HANDLE)g_UdpEchoPlusObj);
+                }
+
+            }
+
+            break;              
 #endif
 
         default:
@@ -680,6 +753,22 @@ COSA_Diag_SetDiagParams
                 returnStatus = g_UdpechoObj->SetDiagParams
                                 (
                                     (ANSC_HANDLE)g_UdpechoObj,
+                                    hDiagInfo
+                                );
+            }
+            break;              
+
+        case DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus:
+
+            if ( !g_UdpEchoPlusObj)
+            {
+                return  ANSC_STATUS_INTERNAL_ERROR;
+            }
+            else
+            {
+                returnStatus = g_UdpEchoPlusObj->SetDiagParams
+                                (
+                                    (ANSC_HANDLE)g_UdpEchoPlusObj,
                                     hDiagInfo
                                 );
             }
@@ -810,6 +899,22 @@ COSA_Diag_SetDiagState
                                     );
                 }
                 break;              
+
+            case DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus:
+    
+                if ( !g_UdpEchoPlusObj)
+                {
+                    return  ANSC_STATUS_INTERNAL_ERROR;
+                }
+                else
+                {
+                    returnStatus = g_UdpEchoPlusObj->SetDiagState
+                                    (
+                                        (ANSC_HANDLE)g_UdpEchoPlusObj,
+                                        ulDiagState
+                                    );
+                }
+                break;              
 #endif
     
             default:
@@ -901,6 +1006,18 @@ COSA_Diag_CancelDiagnostic
                 return  g_UdpechoObj->Cancel((ANSC_HANDLE)g_UdpechoObj);
             }
             break;
+
+        case DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus:
+
+            if ( !g_UdpEchoPlusObj)
+            {
+                return  ANSC_STATUS_INTERNAL_ERROR;
+            }
+            else
+            {
+                return  g_UdpEchoPlusObj->Cancel((ANSC_HANDLE)g_UdpEchoPlusObj);
+            }
+            break;
 #endif
 
         default:
@@ -974,6 +1091,12 @@ COSA_Diag_Unload
     {
         g_UdpechoObj->Cancel((ANSC_HANDLE)g_UdpechoObj);
         g_UdpechoObj->Remove((ANSC_HANDLE)g_UdpechoObj);
+    }
+
+    if ( g_UdpEchoPlusObj )
+    {
+        g_UdpEchoPlusObj->Cancel((ANSC_HANDLE)g_UdpEchoPlusObj);
+        g_UdpEchoPlusObj->Remove((ANSC_HANDLE)g_UdpEchoPlusObj);
     }
 #endif
 }
