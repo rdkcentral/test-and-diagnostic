@@ -70,6 +70,7 @@ CcspTandD_Dml_Test_gtest_bin_SOURCES = CcspTandD_IP_DmlTest.cpp \
                                   $(top_builddir)/source/dmltad/cosa_apis_vendorlogfile.c \
                                   $(top_builddir)/source/dmltad/cosa_deviceinfo_util_priv.c \
                                   $(top_builddir)/source/dmltad/cosa_ip_dml.c \
+                                  $(top_builddir)/source/dmltad/cosa_apis_ip_priv.c \
                                   $(top_builddir)/source/dmltad/diag.c \
                                   $(top_builddir)/source/dmltad/diag_ping.c \
                                   $(top_builddir)/source/dmltad/diag_traceroute.c \
@@ -103,7 +104,7 @@ CcspTandD_Dml_Test_gtest_bin_LDADD = $(HOME)/usr/local/lib/libmock_ccsp_common.l
                                   $(HOME)/usr/local/lib/libmock_psm.la \
                                   $(HOME)/usr/local/lib/libmock_file_io.la \
                                   $(HOME)/usr/local/lib/libmock_libnet.la
-CcspTandD_Dml_Test_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov -lpthread
+CcspTandD_Dml_Test_gtest_bin_LDFLAGS = -lgtest -lgmock -lgcov -lpthread -Wl,--allow-multiple-definition
 
 AM_CFLAGS += -fprofile-arcs -ftest-coverage
 AM_CXXFLAGS += -fprofile-arcs -ftest-coverage
