@@ -1532,13 +1532,29 @@ else
                     if [ -f $ADVSEC_PATH ]; then
                         if [ $isADVPID -eq 0 ] && [ "$DF_ENABLED" = "1" ]; then
                             if [ "x$(advsec_is_agent_installed)" == "xYES" ]; then
+                                # AdvSecurityAgent initializing case is handled in advanced-security component itself
+                                # Handle AdvSecurityAgent initialized case
                                 if [ ! -f $ADVSEC_INITIALIZING ]; then
                                     ADV_AGENT_PID=$(advsec_is_alive ${CUJO_AGENT})
-                                    if [ "${ADV_AGENT_PID}" = "" ] ; then
+                                    NI_PID=""
+                                    NI_ENABLED=$(dmcli eRT retv Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.NetworkIntelligence.Enable)
+                                    if [ "$NI_ENABLED" = "true" ]; then
+                                        NI_PID=$(pidof cujo-qosd)
+                                    fi
+                                    if [ "$NI_ENABLED" = "true" ] && [ "${NI_PID}" = "" ]; then
+                                        echo_t "RDKB_PROCESS_CRASHED : cujo-qosd process is not running, need restart"
+                                        resetNeeded "" cujo-qosd
+                                    elif [ "${ADV_AGENT_PID}" = "" ]; then
                                         if  [ ! -e ${ADVSEC_AGENT_SHUTDOWN} ] && [ ! -e ${ADVSEC_AGENT_SHUTDOWN_COMPLETE} ]; then
                                             echo_t "RDKB_PROCESS_CRASHED : AdvSecurity ${CUJO_AGENT_LOG} process is not running, need restart"
                                         fi
                                         resetNeeded advsec_bin AdvSecurityAgent
+                                    else
+                                        advsec_wait_for_agent 0
+                                        if [ $EXIT_STATUS -ne 0 ]; then
+                                            echo_t "RDKB_PROCESS_CRASHED : AdvSecurity ${CUJO_AGENT_LOG} process is not responding, need restart"
+                                            resetNeeded advsec_bin AdvSecurityAgent
+                                        fi
                                     fi
                                 fi
                             fi
@@ -1556,15 +1572,6 @@ else
                             ;;
                         esac
                     fi  # [ -f $ADVSEC_PATH ]
-                    # cujo-qosd
-                    NI_ENABLED=$(dmcli eRT retv Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.NetworkIntelligence.Enable)
-                    if [ "$NI_ENABLED" = "true" ]; then
-                        NI_PID=$(pidof cujo-qosd)
-                        if [ "$NI_PID" = "" ] ; then
-                            echo_t "RDKB_PROCESS_CRASHED : cujo-qosd process is not running, need restart"
-                            resetNeeded "" cujo-qosd
-                        fi
-                    fi
                 fi  # [ "$advsec_bridge_mode" != "2" ]
 fi #BWG
 case $SELFHEAL_TYPE in
