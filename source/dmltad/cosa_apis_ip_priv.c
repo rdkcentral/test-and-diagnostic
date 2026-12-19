@@ -46,6 +46,23 @@ void getDiagnosticState(uint DiagType, char* DiagState)
             state = TR143_DIAGNOSTIC_None;
         }
     }
+    else if (DiagType == DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus)
+    {
+        PDSLH_UDP_ECHO_PLUS_STATS       pUdpEchoPlusStats   = NULL;
+
+
+        pUdpEchoPlusStats = (PDSLH_UDP_ECHO_PLUS_STATS)CosaDmlDiagGetResults(DSLH_DIAGNOSTIC_TYPE_UdpEchoPlus);
+
+        if ( pUdpEchoPlusStats )
+        {
+            state = pUdpEchoPlusStats->DiagStates;
+        }
+        else
+        {
+            AnscTraceWarning(("UDPEchoDiagnostics---Failed to get DiagnosticsState!\n"));
+            state = TR143_DIAGNOSTIC_None;
+        }
+    }
     else
     {
         state = TR143_DIAGNOSTIC_None;
@@ -88,6 +105,9 @@ void getDiagnosticState(uint DiagType, char* DiagState)
             break;
         case TR143_DIAGNOSTIC_Error_UDPEcho_False:
             strncpy(DiagState, "false", DEF_SIZE);
+            break;
+        case TR143_DIAGNOSTIC_Error_CannotResolveHostName:
+            strncpy(DiagState, "Error_CannotResolveHostName", DEF_SIZE);
             break;
         default:
             strncpy(DiagState, "None", DEF_SIZE);

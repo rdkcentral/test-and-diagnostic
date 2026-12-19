@@ -32,6 +32,7 @@ typedef enum tr143_diag_e {
     TR143_DIAGNOSTIC_Error_Internal,
     TR143_DIAGNOSTIC_Error_UDPEcho_True,
     TR143_DIAGNOSTIC_Error_UDPEcho_False,
+    TR143_DIAGNOSTIC_Error_CannotResolveHostName,
 } tr143_diag_t;
 
 #endif

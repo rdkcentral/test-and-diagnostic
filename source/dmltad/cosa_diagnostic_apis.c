@@ -170,6 +170,7 @@ CosaDiagInitialize
 #if !defined (RESOURCE_OPTIMIZATION)
     PDSLH_TR143_DOWNLOAD_DIAG_INFO  pDownloadInfo        = (PDSLH_TR143_DOWNLOAD_DIAG_INFO)NULL;
     PDSLH_TR143_UPLOAD_DIAG_INFO    pUploadInfo          = (PDSLH_TR143_UPLOAD_DIAG_INFO)NULL;
+    PDSLH_TR143_UDP_ECHO_PLUS_INFO  pUdpEchoPlusInfo     = (PDSLH_TR143_UDP_ECHO_PLUS_INFO)NULL;
     PDSLH_TR143_UDP_ECHO_CONFIG     pUdpEchoInfo         = (PDSLH_TR143_UDP_ECHO_CONFIG)NULL;
 #endif
     PCOSA_DML_DIAG_RXTX_STATS       pRxTxStats           = (PCOSA_DML_DIAG_RXTX_STATS)NULL;
@@ -279,6 +280,33 @@ CosaDiagInitialize
     {
         DslhInitUDPEchoConfig(pUdpEchoInfo);
         pMyObject->hDiagUdpechoSrvInfo = (ANSC_HANDLE)pUdpEchoInfo;
+    }
+
+
+    /* Init UDP ECHO PLUS diagnostics configurations */
+    pUdpEchoPlusInfo = AnscAllocateMemory(sizeof(DSLH_TR143_UDP_ECHO_PLUS_INFO));
+
+    if ( !pUdpEchoPlusInfo )
+    {
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagPingInfo);
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagTracerouteInfo);
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagNSLookInfo);
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagDownloadInfo);
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagUploadInfo);
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagUdpechoSrvInfo);
+        pMyObject->hDiagPingInfo = NULL;
+        pMyObject->hDiagTracerouteInfo = NULL;
+        pMyObject->hDiagNSLookInfo = NULL;
+        pMyObject->hDiagDownloadInfo = NULL;
+        pMyObject->hDiagUploadInfo = NULL;
+        pMyObject->hDiagUdpechoSrvInfo = NULL;
+        pMyObject->hDiagUdpEchoPlusInfo = NULL;
+        return ANSC_STATUS_RESOURCES;
+    }
+    else
+    {
+        DslhInitUDPEchoPlusInfo(pUdpEchoPlusInfo);
+        pMyObject->hDiagUdpEchoPlusInfo = (ANSC_HANDLE)pUdpEchoPlusInfo;
     }
 
     /* initiate ARPTable */
@@ -421,6 +449,11 @@ CosaDiagRemove
     if ( pMyObject->hDiagUdpechoSrvInfo )
     {
         AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagUdpechoSrvInfo);
+    }
+
+    if ( pMyObject->hDiagUdpEchoPlusInfo )
+    {
+        AnscFreeMemory((ANSC_HANDLE)pMyObject->hDiagUdpEchoPlusInfo);
     }
 
     if ( pMyObject->pArpTable )

@@ -76,7 +76,11 @@ libdiagnostic_la_SOURCES += \
         source/diagnostic/BbhmUdpEchoServer/bbhm_udpecho_action.c \
         source/diagnostic/BbhmUdpEchoServer/bbhm_udpecho_base.c \
         source/diagnostic/BbhmUdpEchoServer/bbhm_udpecho_interface.c \
-        source/diagnostic/BbhmUdpEchoServer/bbhm_udpecho_operation.c
+        source/diagnostic/BbhmUdpEchoServer/bbhm_udpecho_operation.c \
+        source/diagnostic/BbhmUdpEchoPlus/bbhm_udpechoplus_action.c \
+        source/diagnostic/BbhmUdpEchoPlus/bbhm_udpechoplus_base.c \
+        source/diagnostic/BbhmUdpEchoPlus/bbhm_udpechoplus_interface.c \
+        source/diagnostic/BbhmUdpEchoPlus/bbhm_udpechoplus_operation.c
 endif
 
 libdiagnostic_la_CPPFLAGS = -I$(top_srcdir)/source/diagnostic/include -I$(top_srcdir)/source/diagnostic/BbhmDiagCommon -I$(top_srcdir)/source/diagnostic/BbhmDiagIpPing -I$(top_srcdir)/source/dmltad -I$(top_srcdir)/source/TandDSsp

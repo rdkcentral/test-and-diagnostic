@@ -101,5 +101,6 @@
 #define  BBHM_DIAG_DOWNLOAD_OID                     BBHM_GENERAL_FO_OID_BASE     + 0x0045
 #define  BBHM_DIAG_UPLOAD_OID                       BBHM_GENERAL_FO_OID_BASE     + 0x0046
 #define  BBHM_DIAG_UDPECHO_SERVER_OID               BBHM_GENERAL_FO_OID_BASE     + 0x0047
+#define  BBHM_DIAG_UDPECHO_PLUS_OID                 BBHM_GENERAL_FO_OID_BASE     + 0x0048
 
 #endif
