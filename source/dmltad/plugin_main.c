@@ -217,6 +217,27 @@ COSA_Init
     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoConfig_Validate",  UDPEchoConfig_Validate);
     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoConfig_Commit",  UDPEchoConfig_Commit);
     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoConfig_Rollback",  UDPEchoConfig_Rollback);
+
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_GetParamBoolValue", UDPEchoDiagnostics_GetParamBoolValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_GetParamIntValue", UDPEchoDiagnostics_GetParamIntValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_GetParamUlongValue", UDPEchoDiagnostics_GetParamUlongValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_GetParamStringValue", UDPEchoDiagnostics_GetParamStringValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_SetParamBoolValue", UDPEchoDiagnostics_SetParamBoolValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_SetParamIntValue", UDPEchoDiagnostics_SetParamIntValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_SetParamUlongValue", UDPEchoDiagnostics_SetParamUlongValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_SetParamStringValue", UDPEchoDiagnostics_SetParamStringValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_Validate", UDPEchoDiagnostics_Validate);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_Commit", UDPEchoDiagnostics_Commit);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "UDPEchoDiagnostics_Rollback", UDPEchoDiagnostics_Rollback);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_GetEntryCount",  IndividualPacketResult_GetEntryCount);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_GetEntry",  IndividualPacketResult_GetEntry);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_IsUpdated",  IndividualPacketResult_IsUpdated);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_Synchronize",  IndividualPacketResult_Synchronize);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_GetParamBoolValue",  IndividualPacketResult_GetParamBoolValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_GetParamIntValue",  IndividualPacketResult_GetParamIntValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_GetParamUlongValue",  IndividualPacketResult_GetParamUlongValue);
+    pPlugInfo->RegisterFunction(pPlugInfo->hContext, "IndividualPacketResult_GetParamStringValue",  IndividualPacketResult_GetParamStringValue);
+
 #endif
     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "SpeedTest_GetParamBoolValue",  SpeedTest_GetParamBoolValue);
     pPlugInfo->RegisterFunction(pPlugInfo->hContext, "SpeedTest_SetParamBoolValue",  SpeedTest_SetParamBoolValue);

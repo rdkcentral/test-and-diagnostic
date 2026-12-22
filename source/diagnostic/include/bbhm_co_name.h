@@ -97,5 +97,6 @@
 #define  BBHM_DIAG_DOWNLOAD_NAME                    "downloadDiag"
 #define  BBHM_DIAG_UPLOAD_NAME                      "uploadDiag"
 #define  BBHM_DIAG_UDPECHO_SERVER_NAME              "udpEchoServer"
+#define  BBHM_DIAG_UDPECHO_PLUS_NAME		    "udpEchoPlus"
 
 #endif

@@ -121,6 +121,7 @@ COSA_DML_DIAG_RXTX_STATS,*PCOSA_DML_DIAG_RXTX_STATS;
     ANSC_HANDLE                 hDiagDownloadInfo;                                          \
     ANSC_HANDLE                 hDiagUploadInfo;                                            \
     ANSC_HANDLE                 hDiagUdpechoSrvInfo;                                        \
+    ANSC_HANDLE                 hDiagUdpEchoPlusInfo;                                       \
     ULONG                       PreviousVisitTime;                                    \
     ULONG                       ArpEntryCount;                                    \
     PCOSA_DML_DIAG_ARP_TABLE    pArpTable;                                        \
